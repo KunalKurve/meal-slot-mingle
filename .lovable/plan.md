@@ -1,14 +1,15 @@
 # Mess app MVP — plan
 
 ## Screens
-Customer (no login): Home (hall status line, announcement banner, today's menu, "last updated"), Book a seat (slot, party size, name, phone → booking code), My booking (code lookup, cancel), My coupons (remaining meals, expiry, QR + 4-digit code).
+Customer (no login): Home (hall status line, announcement banner, today's menu, "last updated"), Book a seat (slot, party size, name, phone → booking code), My booking (code lookup, cancel), My coupons (open with phone + personal customer ID; shows remaining meals, expiry, QR + ID on screen — nothing printed).
 Staff (login): Counter (scan/type code → name, balance, expiry → Redeem; today's bookings with Check in / No-show; walk-in +/−; flagged-customer badge).
 Owner (login): Dashboard (seats free per slot with bar, bookings vs walk-ins, redeemed, meals served, no-shows, coupon revenue this month), Menu editor + history by date, Slot templates & capacity, Plans, Announcements (WhatsApp share), Staff & outlets.
 
 ## Data model (Lovable Cloud / Postgres)
-outlets, customers (outlet-agnostic phone, name, no_show_count), user_roles (user_id, role, outlet_id) + staff_profiles, menu_days, announcements, plans, coupons (snapshots meal_count/price/valid_days at purchase), redemptions, slot_templates (outlet_id, meal_type, start, end, capacity, active), slots (generated per date from templates), bookings, walkins (slot_id, count). All outlet tables have outlet_id; every write has created_by/updated_by + timestamps.
+outlets, customers (outlet-agnostic phone, name, unique short customer_id given at first purchase, no_show_count), user_roles (user_id, role, outlet_id) + staff_profiles, menu_days, announcements, plans, coupons (snapshots meal_count/price/valid_days at purchase), redemptions, slot_templates (outlet_id, meal_type, start, end, capacity, active), slots (generated per date from templates), bookings, walkins (slot_id, count). All outlet tables have outlet_id; every write has created_by/updated_by + timestamps.
 
 ## Rules enforced in the database
+- Coupon lookup needs phone AND customer ID together; phone alone reveals nothing. Customer ID stays saved on the customer's phone after first open, and the counter shows/scans it.
 - Seats free per slot = capacity − active bookings − walk-ins counted for that slot (also used by the booking capacity check).
 - Booking: security-definer function locks the slot row (SELECT … FOR UPDATE), checks capacity and the 3-day / 30-min windows, inserts. Cancel function enforces 60-min rule.
 - Redemption: single UPDATE … WHERE meals_used < meals_total AND expires_at > now() RETURNING; logs redemption in same transaction.
