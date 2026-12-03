@@ -9,6 +9,7 @@ Owner (login): Dashboard (seats free per slot with bar, bookings vs walk-ins, re
 outlets, customers (outlet-agnostic phone, name, no_show_count), user_roles (user_id, role, outlet_id) + staff_profiles, menu_days, announcements, plans, coupons (snapshots meal_count/price/valid_days at purchase), redemptions, slot_templates (outlet_id, meal_type, start, end, capacity, active), slots (generated per date from templates), bookings, walkins (slot_id, count). All outlet tables have outlet_id; every write has created_by/updated_by + timestamps.
 
 ## Rules enforced in the database
+- Seats free per slot = capacity − active bookings − walk-ins counted for that slot (also used by the booking capacity check).
 - Booking: security-definer function locks the slot row (SELECT … FOR UPDATE), checks capacity and the 3-day / 30-min windows, inserts. Cancel function enforces 60-min rule.
 - Redemption: single UPDATE … WHERE meals_used < meals_total AND expires_at > now() RETURNING; logs redemption in same transaction.
 - No-show: scheduled job every 5 min marks booked→no_show 20 min after slot start, increments customer count; flag at ≥3.
