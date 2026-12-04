@@ -651,6 +651,33 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      customer_availability: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          arrival_time: string
+          bookable: boolean
+          capacity: number
+          date: string
+          end_time: string
+          meal_type: Database["public"]["Enums"]["meal_type"]
+          outlet_id: string
+          seats_free: number
+          slot_id: string
+          start_time: string
+        }[]
+      }
+      customer_book: {
+        Args: {
+          _arrival: string
+          _name: string
+          _party: number
+          _phone: string
+          _slot: string
+        }
+        Returns: Json
+      }
+      customer_booking: { Args: { _code: string }; Returns: Json }
+      customer_cancel: { Args: { _code: string }; Returns: Json }
       ensure_slots: { Args: { _days?: number }; Returns: undefined }
       gen_code: { Args: { len: number }; Returns: string }
       has_outlet_role: {

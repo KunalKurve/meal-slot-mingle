@@ -2,7 +2,7 @@
 
 - [x] Review the re-uploaded brief (same contents as the original).
 - [x] a. Create schema, access policies and sample data; verify counts and public access.
-- [ ] b. Customer home, hall status and booking — waiting for the user's next-step approval.
+- [ ] b. Customer home, hall status, booking and cancellation — approved; in progress.
 - [ ] c. Digital coupons and staff counter — follows step b approval.
 - [ ] d. Owner dashboard and menu editor — follows step c approval.
 - [ ] e. Polish, installability and must-have mapping — follows step d approval.
