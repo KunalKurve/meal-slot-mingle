@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
@@ -383,6 +383,15 @@ export function Index() {
                 </div>
               )}
             </section>
+
+            <footer className="border-t border-[#e6d9c8] pt-4">
+              <Link
+                to="/staff"
+                className="inline-flex min-h-11 items-center text-base font-semibold text-[#8c4d2e] underline"
+              >
+                Staff
+              </Link>
+            </footer>
           </div>
         )}
 
