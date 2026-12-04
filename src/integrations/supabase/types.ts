@@ -137,6 +137,13 @@ export type Database = {
             referencedRelation: "slots"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "bookings_slot_outlet_fk"
+            columns: ["slot_id", "outlet_id"]
+            isOneToOne: false
+            referencedRelation: "slots"
+            referencedColumns: ["id", "outlet_id"]
+          },
         ]
       }
       coupons: {
@@ -629,6 +636,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "slots"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walkins_slot_outlet_fk"
+            columns: ["slot_id", "outlet_id"]
+            isOneToOne: false
+            referencedRelation: "slots"
+            referencedColumns: ["id", "outlet_id"]
           },
         ]
       }

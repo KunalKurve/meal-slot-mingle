@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+- Keep outlet permissions in the protected user_roles table; profile edits must never grant access.
+- Apply schema changes through Lovable migrations; use explicit grants and authenticated outlet-scoped policies to protect private rows.
+- Count checked-in parties until staff marks them left; arrival intervals reserve future seats but cannot prove a diner has departed.
+- Implement booking and coupon changes as database transactions when their screens are built, so simultaneous counter actions cannot violate capacity or balance.
