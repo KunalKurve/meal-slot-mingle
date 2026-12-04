@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+
 Object.defineProperty(window, "scrollTo", {
   writable: true,
   value: () => {},

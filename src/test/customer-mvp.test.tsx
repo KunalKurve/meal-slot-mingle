@@ -11,6 +11,20 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: fromMock, rpc: rpcMock },
 }));
 
+vi.mock("@tanstack/react-router", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+  return {
+    ...actual,
+    Link: ({ to, children, ...rest }: any) => (
+      <a href={typeof to === "string" ? to : "#"} {...rest}>
+        {children}
+      </a>
+    ),
+    useRouter: () => ({ navigate: vi.fn(), state: { location: { pathname: "/" } } }),
+  };
+});
+
+
 import { Index } from "@/routes/index";
 import { formatMealTime, todayInKolkata } from "@/lib/customer-mvp";
 
