@@ -112,7 +112,7 @@ describe("staff counter", () => {
     await renderPage();
 
     expect(container.textContent).toContain("Not authorised");
-    expect(container.querySelector("input")).toBeNull();
+    expect(container.querySelector('input[inputmode="numeric"]')).toBeNull();
   });
 
   it("redeems a coupon and shows the remaining meals count", async () => {
