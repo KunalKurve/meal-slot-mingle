@@ -11,6 +11,14 @@ type AuthClient = {
       data: { user: { id: string } | null };
       error: DbError | null;
     }>;
+    signInWithPassword: (credentials: {
+      email: string;
+      password: string;
+    }) => Promise<{
+      data: { user: { id: string } | null };
+      error: DbError | null;
+    }>;
+    signOut: () => Promise<{ error: DbError | null }>;
   };
 };
 
@@ -253,39 +261,45 @@ export function Staff() {
   const [result, setResult] = useState<RedeemSuccess | null>(null);
   const [failure, setFailure] = useState<RedeemFailure | null>(null);
   const [todayCount, setTodayCount] = useState<number | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [signingIn, setSigningIn] = useState(false);
+  const [signInError, setSignInError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const activeRef = useRef(true);
+
+  async function checkAccess() {
+    const { data, error } = await authClient.auth.getUser();
+    if (!activeRef.current) return;
+    if (error || !data.user) {
+      setAccess("denied");
+      return;
+    }
+    const userId = data.user.id;
+    const { data: rows, error: roleError } = await tableClient
+      .from("user_roles")
+      .select("*")
+      .limit(1000);
+    if (!activeRef.current) return;
+    if (roleError) {
+      setAccess("denied");
+      return;
+    }
+    const allowed = (rows ?? []).some((row) => {
+      if (!row || typeof row !== "object") return false;
+      const record = row as Record<string, unknown>;
+      return ["user_id", "profile_id", "id"].some((key) => record[key] === userId);
+    });
+    setAccess(allowed ? "staff" : "denied");
+  }
 
   useEffect(() => {
-    let active = true;
-    async function checkAccess() {
-      const { data, error } = await authClient.auth.getUser();
-      if (!active) return;
-      if (error || !data.user) {
-        setAccess("denied");
-        return;
-      }
-      const userId = data.user.id;
-      const { data: rows, error: roleError } = await tableClient
-        .from("user_roles")
-        .select("*")
-        .limit(1000);
-      if (!active) return;
-      if (roleError) {
-        setAccess("denied");
-        return;
-      }
-      const allowed = (rows ?? []).some((row) => {
-        if (!row || typeof row !== "object") return false;
-        const record = row as Record<string, unknown>;
-        return ["user_id", "profile_id", "id"].some((key) => record[key] === userId);
-      });
-      setAccess(allowed ? "staff" : "denied");
-    }
+    activeRef.current = true;
     void checkAccess().catch(() => {
-      if (active) setAccess("denied");
+      if (activeRef.current) setAccess("denied");
     });
     return () => {
-      active = false;
+      activeRef.current = false;
     };
   }, []);
 
@@ -340,6 +354,36 @@ export function Staff() {
     inputRef.current?.focus();
   }
 
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSigningIn(true);
+    setSignInError(null);
+    const { error } = await authClient.auth.signInWithPassword({ email, password });
+    setSigningIn(false);
+    if (error) {
+      setSignInError(error.message);
+      return;
+    }
+    setAccess("checking");
+    try {
+      await checkAccess();
+    } catch {
+      setAccess("denied");
+    }
+  }
+
+  async function signOut() {
+    await authClient.auth.signOut();
+    setAccess("denied");
+    setResult(null);
+    setFailure(null);
+    setCode("");
+    setTodayCount(null);
+    setEmail("");
+    setPassword("");
+    setSignInError(null);
+  }
+
   if (access === "checking") {
     return (
       <main className="min-h-screen bg-[#fffaf2] px-4 py-6 text-[#2e251d]">
@@ -362,6 +406,45 @@ export function Staff() {
           >
             Not authorised
           </p>
+          <form onSubmit={signIn} className="mt-4 space-y-4">
+            <label className="block text-base font-semibold">
+              Email
+              <input
+                required
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="mt-1 min-h-12 w-full rounded-xl border-2 border-[#cdbda9] bg-white px-3 text-base"
+              />
+            </label>
+            <label className="block text-base font-semibold">
+              Password
+              <input
+                required
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className="mt-1 min-h-12 w-full rounded-xl border-2 border-[#cdbda9] bg-white px-3 text-base"
+              />
+            </label>
+            {signInError && (
+              <p
+                role="alert"
+                className="break-words rounded-xl border border-red-300 bg-red-50 p-4 text-base font-semibold text-red-900"
+              >
+                {signInError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={signingIn}
+              className="min-h-12 w-full rounded-xl bg-[#8c4d2e] px-4 text-base font-bold text-white disabled:opacity-60"
+            >
+              {signingIn ? "Signing in…" : "Sign in"}
+            </button>
+          </form>
         </div>
       </main>
     );
@@ -379,6 +462,13 @@ export function Staff() {
             Today&apos;s redemptions:{" "}
             <span className="font-bold">{todayCount === null ? "—" : todayCount}</span>
           </p>
+          <button
+            type="button"
+            onClick={signOut}
+            className="mt-3 min-h-11 rounded-xl border border-[#cdbda9] bg-white px-4 text-base font-semibold"
+          >
+            Sign out
+          </button>
         </header>
 
         <section className="mt-5 rounded-2xl border border-[#e6d9c8] bg-white p-4">
