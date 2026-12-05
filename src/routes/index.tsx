@@ -1,33 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Annapurna Khanaval | Today's menu" },
-      { name: "description", content: "Maharashtrian home-style meals, hall availability and digital meal coupons at Annapurna Khanaval." },
-      { property: "og:title", content: "Annapurna Khanaval | Today's menu" },
-      { property: "og:description", content: "Today's Maharashtrian menu, seats and meal coupons." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute,Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { publicQuery,mealName,time,dateLabel,indiaTime,meta } from '@/lib/mess';
+import { Button } from '@/components/ui/button';
+import { PageError,Missing } from '@/components/mess-ui';
+import { ArrowRight,Clock,Leaf,Sun,Sunrise,Moon,Users,Share2 } from 'lucide-react';
+import thali from '@/assets/thali.jpg.asset.json';
+export const Route=createFileRoute('/')({loader:({context})=>context.queryClient.ensureQueryData(publicQuery),head:()=>meta("Today's menu","Today's home-style Maharashtrian meals, live hall availability and seat bookings at Annapurna Khanaval."),component:Home,errorComponent:PageError,notFoundComponent:Missing});
+function Home(){const {data}=useSuspenseQuery(publicQuery);const outlet=data.outlets[0];const now=indiaTime(new Date(data.now));const todayRows=data.availability.filter(a=>a.date===data.today&&a.outlet_id===outlet?.id);const current=todayRows.find(a=>now>=a.start_time&&now<a.end_time);const next=todayRows.find(a=>a.arrival_time>now)??data.availability.find(a=>a.date>data.today&&a.outlet_id===outlet?.id);const session=current??next;const row=current?todayRows.filter(a=>a.slot_id===current.slot_id&&a.arrival_time<=now).at(-1):next;const nextFree=data.availability.find(a=>a.outlet_id===outlet?.id&&a.bookable&&a.seats_free>0);const icons={breakfast:Sunrise,lunch:Sun,dinner:Moon};return <main><section className="home-hero"><img src={thali.url} alt="Home-style Maharashtrian thali with bhakri, pithla, amti and rice" fetchPriority="high"/><div className="mx-auto max-w-6xl px-5 py-12 md:py-14"><p className="mb-5 flex items-center gap-2 text-sm font-medium uppercase"><Leaf size={17}/> Made at home. Served with care.</p><h1 className="hero-title font-display">Annapurna<br/>Khanaval</h1><p className="mt-5 max-w-sm text-lg">Fresh Maharashtrian meals.<br/>A little taste of home, every day.</p><Button variant="secondary" className="mt-7" asChild><Link to="/book">Come for a meal <ArrowRight/></Link></Button></div></section><section className="border-b border-border bg-secondary"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 px-5 py-6"><div className="flex items-center gap-4"><Users className="size-7 text-primary"/><div><p className="mb-1 flex items-center gap-2 text-sm text-muted-foreground"><span className="size-2 rounded-full bg-primary"/>Hall availability {session?`· ${mealName(session.meal_type)} ${time(session.start_time)}–${time(session.end_time)}`:''}</p><h2 className="font-display text-2xl md:text-3xl">{row&&session?row.seats_free>0?<><strong>{row.seats_free}</strong> of {row.capacity} seats free{!current&&<span className="text-base"> · {dateLabel(row.date)}</span>}</>:<>Hall is full{nextFree?` — next free arrival ${time(nextFree.arrival_time)} on ${dateLabel(nextFree.date)}`:''}</>:'No meal session available'}</h2></div></div><Button variant="outline" asChild><Link to="/book">Choose your time <ArrowRight/></Link></Button></div></section><div className="mx-auto max-w-6xl px-5 py-9">{data.announcements.filter(a=>a.outlet_id===outlet?.id).map(a=><aside key={a.id} className="mb-7 flex items-start justify-between gap-3 border-l-4 border-highlight bg-accent p-4"><div><strong>{a.title}</strong>{a.body&&<p className="mt-1 text-muted-foreground">{a.body}</p>}</div><Button title="Share announcement on WhatsApp" size="icon" variant="ghost" onClick={()=>window.open(`https://wa.me/?text=${encodeURIComponent(a.title+'\n'+a.body)}`,'_blank','noopener,noreferrer')}><Share2/></Button></aside>)}<div className="mb-7 flex flex-wrap items-end justify-between gap-3"><div><p className="mb-2 text-sm uppercase text-muted-foreground">Fresh from our kitchen</p><h2 className="font-display text-3xl">Today’s menu</h2></div><p className="flex items-center gap-2 text-sm text-muted-foreground"><Clock size={15}/>{dateLabel(data.today)}</p></div><div className="grid gap-5 md:grid-cols-3">{(['breakfast','lunch','dinner'] as const).map(meal=>{const menu=data.menus.find(m=>m.outlet_id===outlet?.id&&m.meal_type===meal);const slot=todayRows.find(a=>a.meal_type===meal);const Icon=icons[meal];return <article key={meal} className="flex min-h-72 flex-col rounded-lg border border-border bg-card p-6"><div className="mb-5 flex items-center justify-between gap-3"><div className="flex items-center gap-3"><Icon className="text-primary"/><h3 className="font-display text-2xl">{mealName(meal)}</h3></div>{meal==='lunch'&&<span className="text-xs font-medium uppercase text-primary">Daily favourite</span>}</div><p className="mb-4 text-sm text-muted-foreground">{slot?`${time(slot.start_time)} – ${time(slot.end_time)}`:''}</p>{menu?<><ul className="space-y-2">{menu.items.map(item=><li key={item} className="flex items-center gap-3"><span className="size-1 rounded-full bg-primary"/>{item}</li>)}</ul>{menu.note&&<p className="mt-4 text-sm text-primary">{menu.note}</p>}<p className="mb-4 mt-5 text-xs text-muted-foreground">Last updated {time(indiaTime(new Date(menu.updated_at)))}</p></>:<p className="py-5 text-muted-foreground">Today’s menu hasn’t been published yet.</p>}<Button variant="link" className="mt-auto justify-start px-0" asChild><Link to="/book" search={{meal}}>Book {meal} <ArrowRight/></Link></Button></article>})}</div><div className="flex flex-wrap items-center justify-between gap-5 py-9"><div><h3 className="font-display text-2xl">Your everyday meal, sorted.</h3><p className="mt-2 text-muted-foreground">Prepaid meals, without the paper coupons.</p></div><Button variant="outline" asChild><Link to="/coupons">Explore meal plans <ArrowRight/></Link></Button></div></div></main>}
