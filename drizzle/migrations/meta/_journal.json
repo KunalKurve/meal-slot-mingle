@@ -36,6 +36,13 @@
       "when": 1796538486362,
       "tag": "0004_verified_owner_bootstrap",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796538631620,
+      "tag": "0005_schedule_no_shows_and_safe_checkin",
+      "breakpoints": true
     }
   ]
 }
