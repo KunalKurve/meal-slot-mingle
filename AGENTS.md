@@ -34,3 +34,5 @@ use the editor.
 - Apply schema changes through Lovable migrations; use explicit grants and authenticated outlet-scoped policies to protect private rows.
 - Count checked-in parties until staff marks them left; arrival intervals reserve future seats but cannot prove a diner has departed.
 - Implement booking and coupon changes as database transactions when their screens are built, so simultaneous counter actions cannot violate capacity or balance.
+- Shared staff workspace fetches authenticated data from components, not public loaders, to keep prerender session-independent.
+- Owner bootstrap may use only a deployment-configured verified email, never customer-editable metadata, to prevent self-granted access.

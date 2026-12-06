@@ -8,3 +8,5 @@
 - [ ] e. Polish, installability and must-have mapping — approved.
 
 The user requested completing all remaining steps within available credits, without intermediate pauses for this request.
+
+- [ ] Verify remaining MVP flows and request publishing for submission; no additional features.

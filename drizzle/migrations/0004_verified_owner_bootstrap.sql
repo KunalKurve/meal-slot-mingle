@@ -1,0 +1,4 @@
+CREATE OR REPLACE FUNCTION public.assign_verified_mvp_owner() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN IF lower(NEW.email) = lower('kunalAtScaler2025@gmail.com') AND NEW.email_confirmed_at IS NOT NULL THEN INSERT INTO public.user_roles(user_id,role,outlet_id) SELECT NEW.id,'owner',o.id FROM public.outlets o WHERE o.active ON CONFLICT DO NOTHING; END IF; RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION public.assign_verified_mvp_owner() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER assign_verified_mvp_owner AFTER INSERT OR UPDATE OF email_confirmed_at ON auth.users FOR EACH ROW EXECUTE FUNCTION public.assign_verified_mvp_owner();
+INSERT INTO public.user_roles(user_id,role,outlet_id) SELECT u.id,'owner',o.id FROM auth.users u CROSS JOIN public.outlets o WHERE lower(u.email)=lower('kunalAtScaler2025@gmail.com') AND u.email_confirmed_at IS NOT NULL AND o.active ON CONFLICT DO NOTHING;

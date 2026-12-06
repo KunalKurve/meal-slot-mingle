@@ -678,6 +678,10 @@ export type Database = {
       }
       customer_booking: { Args: { _code: string }; Returns: Json }
       customer_cancel: { Args: { _code: string }; Returns: Json }
+      customer_coupons: {
+        Args: { _customer_code: string; _phone: string }
+        Returns: Json
+      }
       ensure_slots: { Args: { _days?: number }; Returns: undefined }
       gen_code: { Args: { len: number }; Returns: string }
       has_outlet_role: {
@@ -688,7 +692,44 @@ export type Database = {
         Returns: boolean
       }
       is_any_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      owner_access: {
+        Args: {
+          _outlet: string
+          _remove?: boolean
+          _role: Database["public"]["Enums"]["app_role"]
+          _user: string
+        }
+        Returns: undefined
+      }
+      owner_outlet: {
+        Args: { _address: string; _capacity: number; _name: string }
+        Returns: string
+      }
+      process_no_shows: { Args: Record<PropertyKey, never>; Returns: number }
       seats_free_at: { Args: { _at: string; _slot: string }; Returns: number }
+      staff_booking_action: {
+        Args: {
+          _id: string
+          _status: Database["public"]["Enums"]["booking_status"]
+        }
+        Returns: undefined
+      }
+      staff_issue: {
+        Args: { _name: string; _outlet: string; _phone: string; _plan: string }
+        Returns: Json
+      }
+      staff_redeem: {
+        Args: {
+          _coupon: string
+          _meal: Database["public"]["Enums"]["meal_type"]
+          _outlet: string
+        }
+        Returns: Json
+      }
+      staff_walkin: {
+        Args: { _delta: number; _slot: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "owner" | "staff"
