@@ -50,6 +50,13 @@
       "when": 1796627983300,
       "tag": "0006_restrict_slots_read",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796628446525,
+      "tag": "0007_harden_bookings_and_coupons",
+      "breakpoints": true
     }
   ]
 }

@@ -3,7 +3,7 @@ import { getPublicData } from './mess.functions';
 import type { Tables } from '@/integrations/supabase/types';
 export type Meal = 'breakfast' | 'lunch' | 'dinner';
 export type Availability = {slot_id:string;outlet_id:string;date:string;meal_type:Meal;start_time:string;end_time:string;capacity:number;arrival_time:string;seats_free:number;bookable:boolean};
-export type Booking = {code:string;date:string;meal_type:Meal;arrival_time:string;party_size:number;status:string;can_cancel?:boolean};
+export type Booking = {code:string;date:string;meal_type:Meal;arrival_time:string;party_size:number;status:string;can_cancel?:boolean;customer_code?:string|null};
 export type PublicData = {outlets:Tables<'outlets'>[];menus:Tables<'menu_days'>[];announcements:Tables<'announcements'>[];plans:Tables<'plans'>[];availability:Availability[];today:string;now:string};
 export const publicQuery = queryOptions({queryKey:['public-mess'],queryFn:()=>getPublicData(),staleTime:15000,refetchInterval:30000});
 export const mealName = (m:string) => m.charAt(0).toUpperCase()+m.slice(1);

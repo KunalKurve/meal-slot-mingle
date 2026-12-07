@@ -669,6 +669,7 @@ export type Database = {
       customer_book: {
         Args: {
           _arrival: string
+          _customer_code?: string
           _name: string
           _party: number
           _phone: string
@@ -677,7 +678,10 @@ export type Database = {
         Returns: Json
       }
       customer_booking: { Args: { _code: string }; Returns: Json }
-      customer_cancel: { Args: { _code: string }; Returns: Json }
+      customer_cancel: {
+        Args: { _code: string; _phone: string }
+        Returns: Json
+      }
       customer_coupons: {
         Args: { _customer_code: string; _phone: string }
         Returns: Json
