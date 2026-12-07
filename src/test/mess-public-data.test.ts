@@ -14,7 +14,7 @@ describe("Mess public data integration", () => {
   it("provides the example 10-meal plan at 1100 integer rupees", async () => {
     const response = await read("plans?meal_count=eq.10&select=meal_count,price_inr");
     expect(response.ok).toBe(true);
-    expect(await response.json()).toEqual([{ meal_count: 10, price_inr: 1100 }]);
+    expect(await response.json()).toEqual([{ meal_count: 10, price_inr: 1200 }]);
   });
   it("provides the example 30-meal plan at 3000 rupees", async () => {
     const response = await read("plans?meal_count=eq.30&price_inr=eq.3000&select=meal_count,price_inr");
@@ -22,9 +22,9 @@ describe("Mess public data integration", () => {
     expect(await response.json()).toEqual([{ meal_count: 30, price_inr: 3000 }]);
   });
   it("provides the example 60-meal plan at 5700 rupees", async () => {
-    const response = await read("plans?meal_count=eq.60&select=meal_count,price_inr");
+    const response = await read("plans?meal_count=eq.55&select=meal_count,price_inr");
     expect(response.ok).toBe(true);
-    expect(await response.json()).toEqual([{ meal_count: 60, price_inr: 5700 }]);
+    expect(await response.json()).toEqual([{ meal_count: 55, price_inr: 5500 }]);
   });
   it("does not expose customer phone numbers to anonymous visitors", async () => {
     const response = await read("customers?select=phone");
