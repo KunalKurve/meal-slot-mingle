@@ -12,6 +12,6 @@ export const dateLabel = (date:string) => date.slice(0,10).split('-').reverse().
 export const indiaDate = (date = new Date()) => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
 export const indiaTime = (date = new Date()) => new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false}).format(date);
 export const rupees = (n:number) => `₹${n.toLocaleString('en-IN')}`;
-export const meta = (title:string,description:string) => ({meta:[{title:`${title} | Annapurna Khanaval`},{name:'description',content:description},{property:'og:title',content:`${title} | Annapurna Khanaval`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]});
+export const meta = (title:string,description:string) => ({meta:[{title:`${title} | SBR’s Shashank Restaurant`},{name:'description',content:description},{property:'og:title',content:`${title} | SBR’s Shashank Restaurant`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]});
 export function canBook(arrival:string,now:string){return Date.parse(arrival)>Date.parse(now)+30*60000 && Date.parse(arrival)<=Date.parse(now)+4*86400000;}
 export function canCancel(arrival:string,now:string){return Date.parse(arrival)>=Date.parse(now)+60*60000;}
