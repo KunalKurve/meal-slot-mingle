@@ -43,6 +43,13 @@
       "when": 1796538631620,
       "tag": "0005_schedule_no_shows_and_safe_checkin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796627983300,
+      "tag": "0006_restrict_slots_read",
+      "breakpoints": true
     }
   ]
 }
