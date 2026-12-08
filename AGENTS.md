@@ -36,3 +36,4 @@ use the editor.
 - Implement booking and coupon changes as database transactions when their screens are built, so simultaneous counter actions cannot violate capacity or balance.
 - Shared staff workspace fetches authenticated data from components, not public loaders, to keep prerender session-independent.
 - Owner bootstrap may use only a deployment-configured verified email, never customer-editable metadata, to prevent self-granted access.
+- Khata (members, dues, cashbook) reads/writes via the browser Supabase client under RLS scoped by has_outlet_role; reminders use free wa.me links, no paid third-party services.

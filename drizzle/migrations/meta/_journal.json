@@ -71,6 +71,13 @@
       "when": 1796713181281,
       "tag": "0009_staff_issue_hide_existing_customer_code",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796713669544,
+      "tag": "0010_khata_cashbook",
+      "breakpoints": true
     }
   ]
 }

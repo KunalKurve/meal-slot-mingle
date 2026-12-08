@@ -263,6 +263,106 @@ export type Database = {
         }
         Relationships: []
       }
+      ledger_entries: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          created_by: string | null
+          direction: string
+          entry_date: string
+          id: string
+          method: string
+          note: string
+          outlet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          created_by?: string | null
+          direction: string
+          entry_date?: string
+          id?: string
+          method?: string
+          note?: string
+          outlet_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          direction?: string
+          entry_date?: string
+          id?: string
+          method?: string
+          note?: string
+          outlet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ledger_entries_outlet_id_fkey"
+            columns: ["outlet_id"]
+            isOneToOne: false
+            referencedRelation: "outlets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          member_id: string
+          method: string
+          month: string
+          outlet_id: string
+          paid_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_id: string
+          method?: string
+          month: string
+          outlet_id: string
+          paid_on?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          member_id?: string
+          method?: string
+          month?: string
+          outlet_id?: string
+          paid_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_payments_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "mess_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_payments_outlet_id_fkey"
+            columns: ["outlet_id"]
+            isOneToOne: false
+            referencedRelation: "outlets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       menu_days: {
         Row: {
           created_at: string
@@ -307,6 +407,57 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "menu_days_outlet_id_fkey"
+            columns: ["outlet_id"]
+            isOneToOne: false
+            referencedRelation: "outlets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mess_members: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          due_day: number
+          id: string
+          monthly_fee: number
+          name: string
+          note: string
+          outlet_id: string
+          phone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          due_day?: number
+          id?: string
+          monthly_fee?: number
+          name: string
+          note?: string
+          outlet_id: string
+          phone?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          due_day?: number
+          id?: string
+          monthly_fee?: number
+          name?: string
+          note?: string
+          outlet_id?: string
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mess_members_outlet_id_fkey"
             columns: ["outlet_id"]
             isOneToOne: false
             referencedRelation: "outlets"
